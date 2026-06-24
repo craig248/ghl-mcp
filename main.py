@@ -116,6 +116,18 @@ async def _patch(url: str, body: dict) -> str:
 # ── Contacts ─────────────────────────────────────────────────────────────────
 
 @mcp.tool(annotations={"readOnlyHint": True, "openWorldHint": True})
+async def get_contact_count() -> str:
+    """Get the total number of contacts in the sub-account."""
+    result = await _get(f"{BASE_URL}/contacts/", {"locationId": _loc(), "limit": 1})
+    try:
+        data = json.loads(result)
+        total = data.get("meta", {}).get("total", data.get("total", "unknown"))
+        return json.dumps({"total_contacts": total})
+    except Exception:
+        return result
+
+
+@mcp.tool(annotations={"readOnlyHint": True, "openWorldHint": True})
 async def search_contacts(
     query: Optional[str] = None,
     email: Optional[str] = None,
